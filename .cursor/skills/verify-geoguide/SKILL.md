@@ -9,17 +9,61 @@ The surface is one static web page. There is no account, database, or build step
 
 ## Launch
 
-From the project root, pick a free port and start the note. Ready means the draft title is in the HTML, not merely that the process is alive.
+Run this from the repository root, the directory that contains `index.html`. Paths are relative to that directory. Do not set an absolute project path. Pick a free port and start the note. Ready means the draft title is in the HTML, not merely that the process is alive.
 
-```powershell
-$port = 4174
-$root = "C:\Users\chowtim\Cursor\Geotechnical Design Guideline"
-New-Item -ItemType Directory -Force -Path "$root\.cursor\skills\verify-geoguide\run" | Out-Null
-$proc = Start-Process -FilePath python -ArgumentList "-m","http.server",$port,"--bind","127.0.0.1" -WorkingDirectory $root -PassThru -WindowStyle Hidden
-@{ pid = $proc.Id; port = $port; url = "http://127.0.0.1:$port/" } | ConvertTo-Json | Set-Content "$root\.cursor\skills\verify-geoguide\run\server.json"
+Use `python3` on macOS or Linux when `python` is not installed. Use `python` on Windows. Either command must be able to run `http.server`.
+
+POSIX shell, from the repo root:
+
+```sh
+python3 - << 'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+port = 4174
+root = Path.cwd()
+run = root / ".cursor" / "skills" / "verify-geoguide" / "run"
+run.mkdir(parents=True, exist_ok=True)
+proc = subprocess.Popen(
+    [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+    cwd=root,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+recorded = {"pid": proc.pid, "port": port, "url": f"http://127.0.0.1:{port}/"}
+(run / "server.json").write_text(json.dumps(recorded), encoding="utf-8")
+print(json.dumps(recorded))
+PY
 ```
 
-Then request `http://127.0.0.1:4174/` and `http://127.0.0.1:4174/content/guide.js`. The page returns 200 and points at `content/guide.js`. The guide file contains the draft title and `id: "els"`. The procedure buttons are drawn by that script, so they are absent from the raw HTML. If the port is taken, change `$port` and the URL together and write that port into `server.json`.
+Windows PowerShell, from the repo root. The program is the same one:
+
+```powershell
+@'
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+port = 4174
+root = Path.cwd()
+run = root / ".cursor" / "skills" / "verify-geoguide" / "run"
+run.mkdir(parents=True, exist_ok=True)
+proc = subprocess.Popen(
+    [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+    cwd=root,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+recorded = {"pid": proc.pid, "port": port, "url": f"http://127.0.0.1:{port}/"}
+(run / "server.json").write_text(json.dumps(recorded), encoding="utf-8")
+print(json.dumps(recorded))
+'@ | python -
+```
+
+Then request `http://127.0.0.1:4174/` and `http://127.0.0.1:4174/content/guide.js`. The page returns 200 and points at `content/guide.js`. The guide file contains the draft title and `id: "els"`. The procedure buttons are drawn by that script, so they are absent from the raw HTML. If the port is taken, change `port` in the program you ran and the URL together, and write that port into `server.json`.
 
 Teardown is in Cleanup. Do not stop the process until evidence is written.
 
@@ -58,13 +102,42 @@ Do not treat a final screenshot with no before-action as proof.
 
 ## Cleanup
 
-Stop only the PID in `run/server.json`. Delete `run/server.json` after the process has exited. Leave `evidence/` in place.
+Stop only the PID in `run/server.json`. Delete `run/server.json` after the process has exited. Leave `evidence/` in place. Run this from the repository root.
+
+POSIX shell:
+
+```sh
+python3 - << 'PY'
+import json
+import os
+import signal
+from pathlib import Path
+
+meta = Path(".cursor/skills/verify-geoguide/run/server.json")
+if not meta.is_file():
+    raise SystemExit("server.json is already gone; do not guess a PID")
+recorded = json.loads(meta.read_text(encoding="utf-8"))
+os.kill(recorded["pid"], signal.SIGTERM)
+meta.unlink()
+PY
+```
+
+Windows PowerShell, same program:
 
 ```powershell
-$root = "C:\Users\chowtim\Cursor\Geotechnical Design Guideline"
-$meta = Get-Content "$root\.cursor\skills\verify-geoguide\run\server.json" | ConvertFrom-Json
-Stop-Process -Id $meta.pid -Force
-Remove-Item "$root\.cursor\skills\verify-geoguide\run\server.json"
+@'
+import json
+import os
+import signal
+from pathlib import Path
+
+meta = Path(".cursor/skills/verify-geoguide/run/server.json")
+if not meta.is_file():
+    raise SystemExit("server.json is already gone; do not guess a PID")
+recorded = json.loads(meta.read_text(encoding="utf-8"))
+os.kill(recorded["pid"], signal.SIGTERM)
+meta.unlink()
+'@ | python -
 ```
 
 If `server.json` is already gone, do not guess a PID.
