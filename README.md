@@ -1,6 +1,6 @@
 # Suggested Design Guideline
 
-A non-official reading note for a young engineer in Hong Kong. The page transcribes `edited_Design Procedures for Various Geotechnical Works.docx`. It is not Geotechnical Engineering Office, Civil Engineering and Development Department, or Buildings Department guidance.
+A non-official reading note for a young engineer in Hong Kong. The page is the static files in this folder: `index.html`, `styles.css`, `app.js`, and `content/guide.js`. It is not Geotechnical Engineering Office, Civil Engineering and Development Department, or Buildings Department guidance.
 
 The three controls in the top bar open Desk study, ELS, and Soil nail design.
 
