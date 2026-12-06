@@ -20,6 +20,16 @@ Open `http://127.0.0.1:4173/`. The title of the draft appears at the top of the 
 
 You can also open `index.html` directly. The page uses plain scripts, so it does not need a build step.
 
+## Cached styles and scripts
+
+GitHub Pages can keep an old copy of `styles.css`, `content/guide.js`, and `app.js`. Those three tags in `index.html` share one `?v=` token. After editing any of them, bump the token from the repo root:
+
+```powershell
+python scripts/bump-asset-version.py
+```
+
+Use `python3` when the `python` command is not installed.
+
 ## What the page will not do
 
 Wall friction is taken from Geoguide 1 Tables 14 and 15. The page links to that document and does not restate a wall-friction value of its own.
